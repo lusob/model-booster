@@ -1,0 +1,398 @@
+[
+ {
+  "name": "Butterfingers Cure",
+  "game": "catch",
+  "recipe": "Catch every falling ball, whatever its color.",
+  "objective": {
+   "points": {
+    "caught:red": 1,
+    "caught:green": 1,
+    "missed:red": -1,
+    "missed:green": -1
+   },
+   "config": {
+    "colors": [
+     "red",
+     "green"
+    ],
+    "balls": 1
+   }
+  },
+  "author": "opus",
+  "notes": "# How Bit catches every ball\n\nOnly one ball falls at a time, and it always needs 9 steps to land. The paddle needs at most 9 moves to reach it, so Bit only has to keep stepping toward it.\n\n- **Layer 1, \"where is it?\"**: two units each take a weighted sum of the screen. Every ball cell (red, green or blue) adds `5·x`, and the paddle cell subtracts `5·x`. That sum works out to `5 · (ballX − paddleX)`.\n  - The **RIGHT** unit has a bias of −2.5, so it turns on (+1) only when the ball is at least one column to the right.\n  - The **LEFT** unit is its mirror image and turns on when the ball is to the left.\n- **Layer 2** just passes the two signals on.\n- **Output**: RIGHT feeds the \"right\" action and LEFT feeds \"left\". When the ball is straight above, both units sit at −1, so \"noop\" (logit 0) wins and Bit waits.\n\nBall color is ignored on purpose (\"whatever its color\").\n\nResult on practice seeds: 22 catches and 0 misses per episode, which is the most possible. It used 726 nonzero weights out of 170,629.\n",
+  "heldout": {
+   "score": 22,
+   "baseline": -17.90625,
+   "episodes": 128
+  },
+  "brew": {
+   "id": "mw0wm5jo-catch",
+   "tries": [],
+   "model": "claude-opus-5-5",
+   "seconds": 63
+  },
+  "id": "butterfingers-cure",
+  "createdAt": "2026-11-03T16:31:29.278Z"
+ },
+ {
+  "name": "Rock Ward",
+  "game": "dodge",
+  "recipe": "Survive the rockfall for as long as possible.",
+  "objective": {
+   "points": {
+    "tick": 1,
+    "died": -50
+   },
+   "config": {
+    "rockRate": 0.45,
+    "coins": false
+   }
+  },
+  "author": "opus",
+  "notes": "# Bit's Dodge circuit\n\n**The key fact:** a rock kills Bit only if it sits in Bit's target cell on row 9 (Bit walks into it) or row 8 (it falls onto Bit). Only one rock spawns per step, so each row holds at most one rock. That means at most 2 cells are deadly at a time, and from any non-edge column at least one of {left, stay, right} is safe.\n\n- **Layer 1 (40 units):** 10 \"where am I\" units, one per column. Then 30 AND units, one for each (column, move) pair. Each fires when Bit is in that column AND the cell the move lands on has a rock on row 8 or 9: `tanh(5·(2·agent + rock8 + rock9 − 2.5))`.\n- **Layer 2 (9 units):** for each move (stay/left/right), Bit's position is one-hot, so a plain OR over columns gives three signals: *deadly*, *lands on an edge column*, and a small linear *distance-to-centre* signal.\n- **Output:** each move's logit = −10·deadly − 2·edge + centre-preference. Noop gets a tiny bonus so exact ties resolve to staying put, and up/down get a big negative bias.\n- **Result:** Bit stays near the middle, where it can't be boxed in, and sidesteps every incoming rock. It scored 300/300 on all 64 practice seeds (the all-zero Bit averages −25.5).\n",
+  "heldout": {
+   "score": 300,
+   "baseline": -25.328125,
+   "episodes": 128
+  },
+  "brew": {
+   "id": "mw0wmrkk-dodge",
+   "tries": [
+    300
+   ],
+   "model": "claude-opus-5-5",
+   "seconds": 136
+  },
+  "id": "rock-ward",
+  "createdAt": "2026-11-03T16:33:10.750Z"
+ },
+ {
+  "name": "Steady Paddle",
+  "game": "pong",
+  "recipe": "Never let the ball get past the paddle.",
+  "objective": {
+   "points": {
+    "hit:paddle": 1,
+    "missed:ball": -3
+   },
+   "config": {
+    "paddle": 3
+   }
+  },
+  "author": "opus",
+  "notes": "# How Bit plays Bounce\n\nBit doesn't chase the ball. It works out where the ball will land and goes there to wait.\n\n- **The trick:** bouncing off a wall is like flying straight into a mirror world. Unfold the box and the ball moves in a straight line, then fold it back (the pattern repeats every 18 cells). So the landing column is `fold(x + vx·T)`, where T = 9−y if the ball is falling and y+9 if it is rising.\n- **Velocity for free:** with no memory, Bit gets vx = Σx·ball − Σx·trail and vy = Σy·ball − Σy·trail as simple linear sums.\n- **Layer 1 (58 units):** 40 \"landing\" units, one for each (direction, landing column). Each one fires only when the ball is in one of the cells that land there AND the velocity sums match its direction AND a trail is present. 10 extra units cover a fresh spawn, which has no trail yet. Either way it lands at 9−x. 8 units find the paddle centre c (all three paddle cells lit).\n- **Layer 2 (2 units):** they compute D = landing − c. One fires \"go right\" when D ≥ 1, the other \"go left\" when D ≤ −1.\n- **Output:** right/left logits are ±1. When neither fires, noop (0) wins and the paddle waits.\n\nResult: 0 misses in 64 practice episodes, 19 hits each (the most that fit in 300 steps), on the first try.\n",
+  "heldout": {
+   "score": 19,
+   "baseline": -42.84375,
+   "episodes": 128
+  },
+  "brew": {
+   "id": "mw0wmrl4-pong",
+   "tries": [],
+   "model": "claude-opus-5-5",
+   "seconds": 179
+  },
+  "id": "steady-paddle",
+  "createdAt": "2026-11-03T16:33:54.089Z"
+ },
+ {
+  "name": "Juggler's Focus",
+  "game": "catch",
+  "recipe": "Two balls fall at once. Catch as many as you can — always go for the one that lands first.",
+  "objective": {
+   "points": {
+    "caught:red": 1,
+    "caught:green": 1,
+    "missed:red": -1,
+    "missed:green": -1
+   },
+   "config": {
+    "colors": [
+     "red",
+     "green"
+    ],
+    "balls": 2
+   }
+  },
+  "author": "opus",
+  "notes": "# How Bit catches\n\nBalls always fall 5 rows apart. The one in rows 4–8 (the \"low\" ball) lands first, and the next one is in rows 0–3 (the \"high\" ball). Red and green count the same, so Bit reads both channels as a single \"ball\" signal.\n\n**Layer 1 (50 units):** For each paddle column `a`, five AND detectors check whether the paddle is at `a` and:\n- the low ball is to the left and still reachable (`|dx| ≤ 9 − row`, the steps left before it lands),\n- the low ball is to the right and still reachable,\n- the low ball is directly above,\n- the high ball is to the left,\n- the high ball is to the right.\n\n**Layer 2 (5 units):** Each unit ORs one detector type across all 10 paddle columns. This gives five yes/no facts that don't depend on where the paddle is.\n\n**Output:** A reachable low ball counts heavily: +4 to \"left\", \"right\" or \"wait\". The high ball adds only +1 to \"left\" or \"right\". \"Wait\" has a small default of +0.5 so up/down never win. Bit always goes for the ball that lands first. If that ball is already out of reach, Bit gives up on it and heads for the next one.\n\n**Result:** 28.2 mean score on 64 practice episodes (all-zero Bit: −30.8). The only misses are balls that land too far from the previous catch to be reached in time.\n",
+  "heldout": {
+   "score": 27.421875,
+   "baseline": -31.453125,
+   "episodes": 128
+  },
+  "brew": {
+   "id": "mw0wr77c0uq5-catch",
+   "tries": [
+    28.1875
+   ],
+   "model": "claude-opus-5-5",
+   "seconds": 157
+  },
+  "id": "juggler-s-focus",
+  "createdAt": "2026-11-03T16:36:58.196Z"
+ },
+ {
+  "name": "Blue Catch, Red Bombs",
+  "game": "catch",
+  "recipe": "Catch the blue balls, but red balls are bombs: stay away from them",
+  "objective": {
+   "points": {
+    "caught:blue": 5,
+    "caught:red": -10,
+    "missed:red": 1
+   },
+   "config": {
+    "colors": [
+     "red",
+     "blue"
+    ],
+    "balls": 2
+   }
+  },
+  "author": "opus",
+  "notes": "# How Bit plays Catch (blue = treat, red = bomb)\n\nBalls always fall exactly 5 rows apart, so rows 5–8 hold at most one ball: the next one to land.\n**Layer 1 (agent-relative detectors):** for every paddle column `a`, AND units fire when a blue ball is left of, right of or directly above the paddle.\nIn the low band (rows 5–8) they only count a ball the paddle can still reach (|x−a| ≤ 9−y), so Bit never wastes time on a lost cause.\nOther units spot a red bomb in row 8 (it lands next step) in the paddle's column or one column to either side, plus \"any blue on screen\" and \"paddle left/right of centre\".\n**Layer 2 (OR + priority gates):** ORs the per-column units into \"go left\" and \"go right\". The chase for the upper ball is silenced whenever a reachable low blue exists.\nIt also builds \"bomb overhead → escape left/right\" (not into a wall), \"bomb to the left/right → don't step there\", and \"nothing blue → drift to centre\".\n**Output:** noop has a small default bias, chasing adds +2 to left/right, escaping adds +3, a bomb next door adds −10 to that move, and up/down are always −5.\nOn 64 practice episodes the score was **107.0** (zero-weight Bit: 5.8). Bit caught 0 bombs, every red was dodged, and it caught about 92% of blue balls.\nThe blues it misses mostly come in pairs more than 5 columns apart, where catching both is impossible.\n",
+  "heldout": {
+   "score": 108.4921875,
+   "baseline": 7.9921875,
+   "episodes": 128
+  },
+  "brew": {
+   "id": "mw0wr748njnb-catch",
+   "tries": [
+    106.484375,
+    106.71875,
+    107.03125
+   ],
+   "model": "claude-opus-5-5",
+   "seconds": 204
+  },
+  "id": "blue-catch-red-bombs",
+  "createdAt": "2026-11-03T16:37:45.328Z"
+ },
+ {
+  "name": "Labyrinth Sense",
+  "game": "maze",
+  "recipe": "Find the blue exit of the maze as fast as possible.",
+  "objective": {
+   "points": {
+    "reached:goal": 100,
+    "tick": -1
+   },
+   "config": {
+    "coins": 0,
+    "loops": 0
+   }
+  },
+  "author": "opus",
+  "notes": "# How Bit escapes the maze\n\nBit follows the walls with its right hand: it turns right if it can, otherwise goes straight, then left, and goes back only as a last resort. In a perfect maze this always reaches the exit and can never loop.\n- **Heading (layer 1):** subtracting the trail's position from Bit's position gives the direction of the last move. 4 units, gated so they stay off before the first move.\n- **Dead-end pruning (layer 1, 188 units):** each unit fires for \"Bit is in room p AND looking direction d, the side branch e beyond the next room is closed\". A side counts as closed if it is a wall, or if it leads to a leaf room (3 walls) that isn't the exit.\n- **Blocked (layer 2):** a direction is blocked if there's a wall, the border, or every branch beyond the next room is closed. That means Bit never wastes steps on dead ends up to 2 rooms deep, and it still never prunes the exit.\n- **Exit radar:** linear readouts of (exit − Bit) coordinates, plus thresholds, detect \"exit is the next room in direction d\". When that way is open, that move gets a big bonus.\n- **First step:** with no trail yet, Bit heads toward the exit's side if that way is open.\n- **Output:** logit = turn preference (4/3/2/1 by heading) − 30·blocked + 10·exit-adjacent. Noop is disabled.\n\nPractice score: about 86.4 per episode (all-zero Bit: −96.7). Bit reaches the exit every time, in about 13.6 steps on average.\n",
+  "heldout": {
+   "score": 86.7109375,
+   "baseline": -88.875,
+   "episodes": 128
+  },
+  "brew": {
+   "id": "mw0wmrl4-maze",
+   "tries": [
+    84.03125
+   ],
+   "model": "claude-opus-5-5",
+   "seconds": 423
+  },
+  "id": "labyrinth-sense",
+  "createdAt": "2026-11-03T16:37:57.659Z"
+ },
+ {
+  "name": "Picky Eater",
+  "game": "collector",
+  "recipe": "Eat the green snacks as fast as you can and never touch the red poison.",
+  "objective": {
+   "points": {
+    "picked:green": 1,
+    "picked:red": -2
+   },
+   "config": {
+    "greens": 3,
+    "reds": 3,
+    "blues": 0
+   }
+  },
+  "author": "opus",
+  "notes": "# How Bit finds snacks (Collector pill)\n1. **Smell field.** Every green \"smells\" with strength 0.4^distance (plus a faint linear cone so far greens still pull). Each green cell has a slightly different \"tastiness\" (1.0–1.2) so two equidistant greens never cancel out.\n2. **One pair of neurons per floor tile (layer 1, 200 units).** A tile's pair is gated by \"Bit is standing here\" (bias −30, +30 from the agent pixel). Every other pair sits at exactly −1, so only Bit's own tile speaks.\n3. The active pair reports the smell difference right-vs-left and down-vs-up as a small number. That number rides on one of 4 \"bands\" (offsets 0, 0.1, 0.2, 0.3), which encode whether the forward or backward neighbour is **red poison or the border**.\n4. **Layer 2** adds up the 100 pairs (+99 cancels the silent ones). Three sharp threshold units read the band, i.e. which neighbours are blocked. A gentle near-linear unit carries the smell gradient.\n5. **Output:** logit(direction) = smell gradient toward it − 200 if blocked. So poison is simply never stepped on, and Bit walks around it.\n6. **No backtracking.** 4 extra layer-1 units compare the agent and trail coordinates (agent x − trail x == 1, etc.) to learn which side Bit just came from. That move gets a penalty, which kills back-and-forth dithering.\n7. Noop sits at −100, used only if every direction is blocked.\nResult on practice seeds: ~30.9 greens per episode, 0 reds (all-zero Bit: −1.2).\n",
+  "heldout": {
+   "score": 30.875,
+   "baseline": -1.5390625,
+   "episodes": 128
+  },
+  "brew": {
+   "id": "mw0wmrl4-collector",
+   "tries": [
+    9.34375
+   ],
+   "model": "claude-opus-5-5",
+   "seconds": 674
+  },
+  "id": "picky-eater",
+  "createdAt": "2026-11-03T16:42:08.478Z"
+ },
+ {
+  "name": "Sky Hopper",
+  "game": "flutter",
+  "recipe": "Flap through every gap in the walls and never crash.",
+  "objective": {
+   "points": {
+    "passed": 1,
+    "crashed": -5
+   },
+   "config": {
+    "gap": 3,
+    "coins": false
+   }
+  },
+  "author": "opus",
+  "notes": "# Bit's Flutter circuit\n\n**Idea:** aim at the next wall Bit still has to pass, and flap only while Bit is below the middle row of that wall's gap. Gravity takes care of the rest, so Bit bobs between the gap's middle and bottom rows, which are both open.\n\n- **Layer 1 (48 AND units):** each unit stands for one column c (2..9) and one possible gap top g (1..6). It fires when all three are true:\n  the wall in column c has its gap top at row g (wall at g-1 and no wall at g), Bit is at row g+2 or lower, and no wall sits in columns 2..c-1.\n  That last part is strong inhibition, so only the *leftmost* wall Bit hasn't passed counts.\n- **Layer 2 (1 OR unit):** turns on if any layer-1 unit fired, meaning \"Bit is too low for the upcoming gap\".\n- **Output:** that OR unit pushes the `up` (flap) logit to +10 or −10. All other actions stay at 0, and any of them means \"fall\".\n- **Why it never crashes:** neighbouring gaps differ by at most 2 rows, and Bit has at least 3 moves to adjust before each wall reaches it, which is always enough.\n\nPractice result: 74 passes and 0 crashes in all 64 episodes (mean +74 vs −4.8 for all-zero Bit).\n",
+  "heldout": {
+   "score": 74,
+   "baseline": -4.84375,
+   "episodes": 128
+  },
+  "brew": {
+   "id": "mw0xt8mztrju-flutter",
+   "tries": [
+    74
+   ],
+   "model": "claude-opus-5-5",
+   "seconds": 140
+  },
+  "id": "sky-hopper",
+  "createdAt": "2026-11-03T17:06:16.734Z"
+ },
+ {
+  "name": "Counterpunch",
+  "game": "ring",
+  "recipe": "Slip the telegraphed punches and counter when the opponent is open. Go for the knockout.",
+  "objective": {
+   "points": {
+    "hit:opponent": 2,
+    "hit:bit": -2,
+    "ko": 10,
+    "knocked:out": -10
+   },
+   "config": {
+    "speed": 2,
+    "windup": 2
+   }
+  },
+  "author": "opus",
+  "notes": "# How Bit boxes\n\n**Layer 1 (16 units) measures distances.** Bit sees exactly one of itself and one opponent, so `Σ x·red − Σ x·agent` gives the exact gap dx. A few threshold units turn dx and dy into yes/no bits like \"opponent is right of me\" or \"at least 2 cells away\". Other units check whether the opponent is open (any green cell) or winding up (any blue cell). Four more check whether the glove is in Bit's column or row, and they only switch on while a glove is out. The last two check whether a rope is right above or left of Bit.\n\n**Layer 2 (20 AND rules) picks the move.** Each rule is \"if these bits, then this action\". Higher-priority rules have bigger output weights:\n1. *Standing on the glove* (weight 30): slip sideways, at right angles to the punch, away from any rope.\n2. *Slipped to a diagonal* (10): step to the other cell next to the opponent, not back onto the glove, so Bit is already in range when it whiffs.\n3. *Opponent open, green* (10): step toward it. Bit is already next to it, so this is the counter-punch.\n4. *Opponent guarding* (5): walk toward it, but never punch a guard.\n\n**Output.** If no rule fires, a small bias on noop makes Bit wait.\n\nRhythm: step in, slip, step around, punch. That's 4 steps per hit and the fastest the game allows. Bit takes 0 hits and averages about 11.5 KOs per bout (practice score 233 against −18 for the all-zero Bit).\n",
+  "heldout": {
+   "score": 231.453125,
+   "baseline": -18.03125,
+   "episodes": 128
+  },
+  "brew": {
+   "id": "mw0xt8nldpei-ring",
+   "tries": [
+    233.28125
+   ],
+   "model": "claude-opus-5-5",
+   "seconds": 197
+  },
+  "id": "counterpunch",
+  "createdAt": "2026-11-03T17:07:13.139Z"
+ },
+ {
+  "name": "Star Gunner",
+  "game": "swarm",
+  "recipe": "Shoot down the swarm, clear waves, and dodge their bombs.",
+  "objective": {
+   "points": {
+    "hit:alien": 1,
+    "wave:cleared": 5,
+    "died": -10,
+    "invaded": -10
+   },
+   "config": {
+    "alienSpeed": 3,
+    "bombRate": 0.12
+   }
+  },
+  "author": "opus",
+  "notes": "# Bit's Swarm circuit (hand-written weights, no training)\n\n**Layer 1 (231 detectors):** \"where am I\" units (one per cannon column); bomb-danger units = *cannon at c AND bomb at row 8/7 in the column a left/stay/right move would land on*; **lowest-row** units = *alien at (x,y) AND nothing in any row below* (a huge negative weight from every lower cell acts as a veto); **interior** units = the same, but with aliens on both sides in that row (so the block's sideways drift can't make the shot miss); and one \"laser is free\" unit (no blue anywhere).\n\n**Layer 2 (63 units):** ORs the danger units over cannon positions, and ANDs \"cannon at c\" with \"lowest-row / interior target in column c, c±1, left of c, right of c\". Because the cannon is in exactly one column, the output layer can simply add these up.\n\n**Output (priorities as logit bonuses):** fire at a flanked lowest-row alien overhead (+6) > step to a flanked one next door (+5.3) > fire at any lowest-row alien overhead (+3) > walk toward the lowest row (+1.8/1.9). While a laser is already flying, FIRE gets −4, so Bit uses that time to line up the next shot. Never land under a bomb about to hit (−10), avoid one a row higher (−3).\n\n**Why lowest-row first:** low aliens are the invasion threat, and shooting them gives the shortest laser flight, so kills come faster. Tried and dropped: edge-columns-first (−2.6), firing at anything overhead (4.1), interior-only firing (oscillated, 1.0).\n\n**Result on practice seeds:** mean **+14.5** per episode (all-zero Bit: −6.4), essentially no bomb deaths, ~0.5 waves cleared per episode. Most episodes still end in invasion: one laser at a time can't quite keep up with the swarm.\n",
+  "heldout": {
+   "score": 16,
+   "baseline": -6.140625,
+   "episodes": 128
+  },
+  "brew": {
+   "id": "mw0xt8nm83v1-swarm",
+   "tries": [
+    4.53125,
+    10.9375,
+    4.140625,
+    9.09375,
+    -2.59375,
+    1.015625,
+    11.59375,
+    10.5625,
+    14.5,
+    8.453125,
+    13.09375,
+    13.359375,
+    14.5
+   ],
+   "model": "claude-opus-5-5",
+   "seconds": 684
+  },
+  "id": "star-gunner",
+  "createdAt": "2026-11-03T17:15:19.940Z"
+ },
+ {
+  "name": "Serpent Sense",
+  "game": "snake",
+  "recipe": "Eat as many apples as possible without ever biting yourself or the border.",
+  "objective": {
+   "points": {
+    "ate:green": 1,
+    "died": -5
+   },
+   "config": {
+    "poison": 0,
+    "startLength": 3
+   }
+  },
+  "author": "opus",
+  "notes": "This brew was interrupted before Opus wrote its explanation; these are the last weights it built.",
+  "heldout": {
+   "score": 16.5390625,
+   "baseline": -4.8984375,
+   "episodes": 128
+  },
+  "id": "serpent-sense",
+  "createdAt": "2026-11-03T17:20:11.522Z"
+ },
+ {
+  "name": "Road Runner",
+  "game": "crossing",
+  "recipe": "Cross the road to the finish line as many times as you can without getting squashed.",
+  "objective": {
+   "points": {
+    "crossed": 10,
+    "squashed": -5
+   },
+   "config": {
+    "traffic": 0.2,
+    "coins": false
+   }
+  },
+  "author": "opus",
+  "notes": "This brew was interrupted before Opus wrote its explanation; these are the last weights it built.",
+  "heldout": {
+   "score": 115.625,
+   "baseline": -120.234375,
+   "episodes": 128
+  },
+  "id": "road-runner",
+  "createdAt": "2026-11-03T17:20:35.190Z"
+ }
+]

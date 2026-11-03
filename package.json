@@ -1,0 +1,25 @@
+{
+  "name": "model-booster",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "A lab where Opus brews smart pills (hand-written weights) for a tiny JS model — weight-space programming instead of gradient descent.",
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c magenta,cyan \"npm:server\" \"npm:web\"",
+    "server": "tsx server/index.ts",
+    "web": "vite",
+    "build": "vite build",
+    "check": "tsc --noEmit",
+    "ref": "tsx scripts/reference-pills.ts",
+    "brew": "tsx scripts/brew-cli.ts",
+    "bottle": "tsx scripts/bottle.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "concurrently": "^10.0.6",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5"
+  }
+}

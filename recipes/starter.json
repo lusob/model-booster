@@ -1,0 +1,249 @@
+[
+  {
+    "id": "catch-all",
+    "name": "Butterfingers Cure",
+    "game": "catch",
+    "recipe": "Catch every falling ball, whatever its color.",
+    "objective": {
+      "points": {
+        "caught:red": 1,
+        "caught:green": 1,
+        "missed:red": -1,
+        "missed:green": -1
+      }
+    }
+  },
+  {
+    "id": "catch-red",
+    "name": "Red Rush",
+    "game": "catch",
+    "recipe": "Catch only the red balls. Green balls are poison: let them fall past you.",
+    "objective": {
+      "points": {
+        "caught:red": 1,
+        "caught:green": -2
+      }
+    }
+  },
+  {
+    "id": "catch-double",
+    "name": "Juggler's Focus",
+    "game": "catch",
+    "recipe": "Two balls fall at once. Catch as many as you can \u2014 always go for the one that lands first.",
+    "objective": {
+      "points": {
+        "caught:red": 1,
+        "caught:green": 1,
+        "missed:red": -1,
+        "missed:green": -1
+      },
+      "config": {
+        "balls": 2
+      }
+    }
+  },
+  {
+    "id": "dodge",
+    "name": "Rock Ward",
+    "game": "dodge",
+    "recipe": "Survive the rockfall for as long as possible.",
+    "objective": {
+      "points": {
+        "tick": 1,
+        "died": -50
+      }
+    }
+  },
+  {
+    "id": "dodge-coins",
+    "name": "Greedy Miner",
+    "game": "dodge",
+    "recipe": "Survive the rockfall and grab the green coins when it is safe.",
+    "objective": {
+      "points": {
+        "tick": 0.2,
+        "died": -30,
+        "coin:green": 5
+      },
+      "config": {
+        "coins": true
+      }
+    }
+  },
+  {
+    "id": "bounce",
+    "name": "Steady Paddle",
+    "game": "pong",
+    "recipe": "Never let the ball get past the paddle.",
+    "objective": {
+      "points": {
+        "hit:paddle": 1,
+        "missed:ball": -3
+      }
+    }
+  },
+  {
+    "id": "bounce-tiny",
+    "name": "Needle Paddle",
+    "game": "pong",
+    "recipe": "Same game, but the paddle is only one cell wide. Predict exactly where the ball will land.",
+    "objective": {
+      "points": {
+        "hit:paddle": 1,
+        "missed:ball": -3
+      },
+      "config": {
+        "paddle": 1
+      }
+    }
+  },
+  {
+    "id": "collector",
+    "name": "Picky Eater",
+    "game": "collector",
+    "recipe": "Eat the green snacks as fast as you can and never touch the red poison.",
+    "objective": {
+      "points": {
+        "picked:green": 1,
+        "picked:red": -2
+      }
+    }
+  },
+  {
+    "id": "collector-blue",
+    "name": "Gem Hunter",
+    "game": "collector",
+    "recipe": "Only the rare blue gems matter. Ignore green, avoid red.",
+    "objective": {
+      "points": {
+        "picked:blue": 3,
+        "picked:red": -2
+      },
+      "config": {
+        "greens": 3,
+        "reds": 3,
+        "blues": 1
+      }
+    }
+  },
+  {
+    "id": "maze",
+    "name": "Labyrinth Sense",
+    "game": "maze",
+    "recipe": "Find the blue exit of the maze as fast as possible.",
+    "objective": {
+      "points": {
+        "reached:goal": 100,
+        "tick": -1
+      }
+    }
+  },
+  {
+    "id": "flutter",
+    "name": "Sky Hopper",
+    "game": "flutter",
+    "recipe": "Flap through every gap in the walls and never crash.",
+    "objective": {
+      "points": {
+        "passed": 1,
+        "crashed": -5
+      }
+    }
+  },
+  {
+    "id": "flutter-coins",
+    "name": "Coin Glider",
+    "game": "flutter",
+    "recipe": "Fly through the gaps and grab the coins floating in them.",
+    "objective": {
+      "points": {
+        "passed": 1,
+        "coin:green": 3,
+        "crashed": -5
+      },
+      "config": {
+        "coins": true
+      }
+    }
+  },
+  {
+    "id": "ring",
+    "name": "Counterpunch",
+    "game": "ring",
+    "recipe": "Slip the telegraphed punches and counter when the opponent is open. Go for the knockout.",
+    "objective": {
+      "points": {
+        "hit:opponent": 2,
+        "hit:bit": -2,
+        "ko": 10,
+        "knocked:out": -10
+      }
+    }
+  },
+  {
+    "id": "ring-matador",
+    "name": "Untouchable",
+    "game": "ring",
+    "recipe": "Never get hit. Make the opponent whiff every single punch; landing hits doesn't matter.",
+    "objective": {
+      "points": {
+        "whiff": 1,
+        "hit:bit": -5
+      }
+    }
+  },
+  {
+    "id": "snake",
+    "name": "Serpent Sense",
+    "game": "snake",
+    "recipe": "Eat as many apples as possible without ever biting yourself or the border.",
+    "objective": {
+      "points": {
+        "ate:green": 1,
+        "died": -5
+      }
+    }
+  },
+  {
+    "id": "snake-poison",
+    "name": "Picky Python",
+    "game": "snake",
+    "recipe": "Eat the apples but avoid the purple poison berries.",
+    "objective": {
+      "points": {
+        "ate:green": 1,
+        "ate:red": -3,
+        "died": -5
+      },
+      "config": {
+        "poison": 3
+      }
+    }
+  },
+  {
+    "id": "swarm",
+    "name": "Star Gunner",
+    "game": "swarm",
+    "recipe": "Shoot down the swarm, clear waves, and dodge their bombs.",
+    "objective": {
+      "points": {
+        "hit:alien": 1,
+        "wave:cleared": 5,
+        "died": -10,
+        "invaded": -10
+      }
+    }
+  },
+  {
+    "id": "crossing",
+    "name": "Road Runner",
+    "game": "crossing",
+    "recipe": "Cross the road to the finish line as many times as you can without getting squashed.",
+    "objective": {
+      "points": {
+        "crossed": 10,
+        "squashed": -5
+      }
+    }
+  }
+]
