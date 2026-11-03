@@ -26,7 +26,7 @@ interface ActiveBrew { id: string; name: string; game: string; tries: number[]; 
 // Brewing needs the local lab server (it drives the claude CLI); without it the station explains how to run it.
 const BASE = import.meta.env.BASE_URL;
 const REPO_URL = 'https://github.com/lusob/model-booster';
-const BREW_GUIDE = `${REPO_URL}#brew-your-own-pills`;
+const INSTALL_GUIDE = `${REPO_URL}#install-it-locally`;
 
 // ---------- state ----------
 const S = {
@@ -118,8 +118,8 @@ $('#app').innerHTML = `
       </div>
       <div class="offline-note" id="offlineNote" hidden>
         <b>This online lab is a showcase.</b> Bit and every pill on the shelf run right here in your browser, but brewing new
-        pills needs Opus and a small lab server on your own computer. <a href="${BREW_GUIDE}" target="_blank" rel="noopener">Install the lab locally
-        and brew your own pills →</a>
+        pills needs Opus and a small lab server on your own computer. <a href="${INSTALL_GUIDE}" target="_blank" rel="noopener">Install it locally
+        to brew your own pills →</a>
       </div>
     </div>
     <div>

@@ -7,11 +7,11 @@ A **smart pill** is a set of weights that Opus writes in code, through `claude -
 blend the weights from zero to the pill and watch the behaviour change.
 
 **Try it online:** https://lusob.github.io/model-booster/. The online lab is a showcase: Bit and every pill on the shelf run in your
-browser, but brewing new pills needs Opus and a small server on your own computer (see below).
+browser, but brewing new pills needs Opus and a small server on your own computer: see [Install it locally](#install-it-locally).
 
-## Brew your own pills
+## Install it locally
 
-Brewing runs locally, because the lab server drives the [Claude Code](https://claude.com/claude-code) CLI, which writes the weights.
+Install the lab on your computer to brew your own pills. Brewing runs locally because the lab server drives the [Claude Code](https://claude.com/claude-code) CLI, which writes the weights.
 You need Node.js 20+ and a logged-in `claude` CLI that can use Opus.
 
 ```bash
