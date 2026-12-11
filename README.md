@@ -1,6 +1,7 @@
 # Model Booster Lab
 
 A visual lab for **weight-space programming** (Takehi et al., MIT CSAIL, 2026: an LLM writes a network's weights directly, without gradient descent).
+<img width="1269" height="1282" alt="imagen" src="https://github.com/user-attachments/assets/5041d637-6a11-4d65-9813-0aba4ea2eb9f" />
 
 **Bit** is a tiny untrained network (MLP 600→256→64→5, tanh, about 170k weights) that runs in your browser. With all-zero weights it just wanders.
 A **smart pill** is a set of weights that Opus writes in code, through `claude -p`. Give Bit a pill and watch it play properly. Drag the **dose** slider to
